@@ -34,9 +34,10 @@ FOR INSERT
 TO anon, authenticated
 WITH CHECK (
   status = 'new'
+  AND created_by IS NOT DISTINCT FROM auth.uid()
   AND EXISTS (
     SELECT 1 FROM public.buildings b
-    WHERE b.id = building_id AND b.publication_status = 'published'
+    WHERE b.id = building_id AND b.publication_status = 'published' AND b.name !~* '^DEMO[[:space:]]*[—-]'
   )
 );
 
@@ -55,9 +56,11 @@ TO authenticated
 USING (public.has_any_role(ARRAY['admin']::public.app_role[]))
 WITH CHECK (public.has_any_role(ARRAY['admin']::public.app_role[]));
 
-REVOKE ALL ON public.building_interest_submissions FROM PUBLIC;
-GRANT INSERT ON public.building_interest_submissions TO anon, authenticated;
-GRANT SELECT, UPDATE ON public.building_interest_submissions TO authenticated;
+REVOKE ALL ON public.building_interest_submissions FROM PUBLIC, anon, authenticated;
+GRANT INSERT (building_id, contact_name, organisation, interest_type, contact_email, contact_phone, message)
+  ON public.building_interest_submissions TO anon, authenticated;
+GRANT SELECT ON public.building_interest_submissions TO authenticated;
+GRANT UPDATE (status) ON public.building_interest_submissions TO authenticated;
 
 COMMENT ON TABLE public.building_interest_submissions IS
 'Public enquiries about published buildings. Enquiries are not infrastructure evidence or verification submissions.';
