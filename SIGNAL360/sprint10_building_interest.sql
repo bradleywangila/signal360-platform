@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.building_interest_submissions (
   contact_name text NOT NULL CHECK (char_length(btrim(contact_name)) BETWEEN 2 AND 120),
   organisation text CHECK (organisation IS NULL OR char_length(organisation) <= 160),
   interest_type text NOT NULL CHECK (interest_type IN ('property_owner','isp_provider','business','other')),
-  contact_email text CHECK (contact_email IS NULL OR (char_length(contact_email) <= 254 AND contact_email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$')),
+  contact_email text CHECK (contact_email IS NULL OR (char_length(contact_email) <= 254 AND contact_email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$')),
   contact_phone text CHECK (contact_phone IS NULL OR char_length(contact_phone) BETWEEN 7 AND 32),
   message text CHECK (message IS NULL OR char_length(message) <= 2000),
   status text NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','qualified','closed')),
